@@ -14,10 +14,10 @@ export const authFnGuard: CanActivateFn = (
   const router = inject(Router);
   const authService = inject(AuthService);
 
-  const { jwtToken, role } = authService.userSignal();
+  const { role } = authService.userSignal();
   const claimType: string = route.data.claimType;
 
-  if (jwtToken && role && claimType.includes(role)) {
+  if (role && claimType.includes(role)) {
     return true;
   } else {
     router.navigate(['/register/step4']);

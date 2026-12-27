@@ -4,12 +4,8 @@ import {
   ModuleWithProviders,
   NgModule,
 } from '@angular/core';
-import { Router } from '@angular/router';
 import { Title } from '@angular/platform-browser';
-import { HttpClient } from '@angular/common/http';
 
-import { TmdbService } from '../services/tmdb/tmdb.service';
-import { WithCookieService } from '../services/auth/with-cookie.service';
 import { AuthService } from '../services/auth/auth.service';
 
 import { environment } from 'src/environments/environment';
@@ -20,8 +16,6 @@ import { appInitializer } from './app.initializer';
 export const TMDBAPIKEY = new InjectionToken<string>('');
 export const AUTHSERVER = new InjectionToken<string>('');
 export const ProdTitle = new InjectionToken<string>('');
-
-const USECOOKIE = new InjectionToken<string>('');
 
 @NgModule({})
 export class CoreModule {
@@ -37,26 +31,6 @@ export class CoreModule {
         {
           provide: ProdTitle,
           useValue: 'Notflix',
-        },
-        //* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ AuthService selector
-        {
-          provide: USECOOKIE,
-          useValue: false,
-        },
-        {
-          provide: AuthService,
-          useFactory: (
-            usecookie: boolean,
-            router: Router,
-            http: HttpClient,
-            tmdbservice: TmdbService,
-            authpath: string,
-          ) => {
-            return usecookie
-              ? new WithCookieService(router, http, authpath)
-              : new AuthService(router, http, tmdbservice, authpath);
-          },
-          deps: [USECOOKIE, Router, HttpClient, TmdbService, AUTHSERVER],
         },
         //* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Angular initializer;
         {

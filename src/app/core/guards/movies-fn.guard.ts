@@ -6,9 +6,7 @@ export const moviesFnGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const authService = inject(AuthService);
 
-  const { jwtToken } = authService.userSignal();
-
-  if (jwtToken) {
+  if (authService.isLoggedIn()) {
     return true;
   } else {
     router.navigate(['login'], {

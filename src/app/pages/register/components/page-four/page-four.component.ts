@@ -33,6 +33,7 @@ export class PageFourComponent implements OnInit {
     },
   };
   selectedPlan: PlanType = 'PREMIUM';
+  errorMsg = '';
 
   constructor(
     private readonly router: Router,
@@ -44,23 +45,25 @@ export class PageFourComponent implements OnInit {
     this.selectedPlan = plan;
   }
   handleNavigate() {
-    const { jwtToken } = this.authService.userSignal();
+    const plan = { plan: this.selectedPlan };
+    const { username, email, password } = this.authService.appNewUser;
+    const isLoggedIn = this.authService.isLoggedIn();
 
-    if (jwtToken) {
-      this.authService
-        .changePlan({ plan: this.selectedPlan })
-        .subscribe(
-          () => {},
-          (error) => {
-            console.log('show error for changePlan: ', error);
-          },
-        );
-      this.router.navigate(['/movies']);
-    } else {
-      this.authService
-        .signup({ plan: this.selectedPlan })
-        .subscribe();
-      this.router.navigate(['/login']);
+    if (!isLoggedIn && !(username && email && password)) {
+      // opened this page directly: the earlier steps are not filled in yet
+      this.router.navigate(['/register/step1']);
+      return;
     }
+
+    // on success the service opens /movies
+    this.errorMsg = '';
+    (isLoggedIn
+      ? this.authService.changePlan(plan)
+      : this.authService.signup(plan)
+    ).subscribe({
+      error: () => {
+        this.errorMsg = 'Something went wrong. Please try again.';
+      },
+    });
   }
 }

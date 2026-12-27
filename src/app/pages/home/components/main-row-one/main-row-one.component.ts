@@ -38,8 +38,7 @@ export class MainRowOneComponent implements OnInit {
   ngOnDestroy(): void {}
 
   onSubmit() {
-    const { jwtToken } = this.authService.userSignal();
-    if (jwtToken) {
+    if (this.authService.isLoggedIn()) {
       this.router.navigate(['/movies']);
     } else {
       this.router.navigate(['/register/step1']);

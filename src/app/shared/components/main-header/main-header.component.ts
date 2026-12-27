@@ -24,16 +24,11 @@ export class MainHeaderComponent implements OnInit, AfterViewInit {
   //   transform: (val: boolean) => false, // remove the searchfrom currentlly;
   // });
   showSearchForm = model(false);
-  username = '';
-
-  isLogin = computed(() => {
-    const { jwtToken, username } = this.authService.userSignal();
-    this.username = username ?? '';
-    return !!jwtToken && !!username;
-  });
   searchKeyWord = signal('');
 
   private readonly authService = inject(AuthService);
+  readonly isLogin = this.authService.isLoggedIn;
+  readonly username = computed(() => this.authService.userSignal().username);
   private readonly tmdbService = inject(TmdbService);
 
   ngOnInit(): void {
@@ -46,7 +41,7 @@ export class MainHeaderComponent implements OnInit, AfterViewInit {
     this.searchKeyWord.set('');
   }
   signOut() {
-    this.authService.logout();
-    this.username = '';
+    // on failure the user is still signed in, so nothing changes on the page
+    this.authService.logout().subscribe({ error: () => {} });
   }
 }
