@@ -61,7 +61,7 @@ describe('AuthService with its interceptors', () => {
     backend.expectOne(`${API}/auth/signin`).flush(USER);
 
     expect(service.isLoggedIn()).toBeTrue();
-    expect(router.navigate).toHaveBeenCalledWith(['/movies']);
+    expect(router.navigate).toHaveBeenCalledWith(['/browse']);
   });
 
   it('does not try to refresh after a wrong password', () => {

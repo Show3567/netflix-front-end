@@ -14,7 +14,7 @@ export const moviePosterFnResolver: ResolveFn<Observable<any>> = (
 ) => {
   const tmdbService = inject(TmdbService);
 
-  return tmdbService.getPosters(+route.params.id).pipe(
+  return tmdbService.getPosters(+route.params.id, route.data['mediaType']).pipe(
     map((movieimage) => {
       return movieimage.backdrops?.splice(0, 10);
     }),

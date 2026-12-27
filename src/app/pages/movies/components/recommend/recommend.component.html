@@ -2,8 +2,8 @@
   class="movie_Recommend"
   [ngStyle]="{
     'background-image': 'url(' + recommendImg() + ')',
-    'background-size': '100% auto',
-    'background-position': 'center',
+    'background-size': 'cover',
+    'background-position': 'center top',
   }"
 >
   <app-main-header></app-main-header>
@@ -12,8 +12,8 @@
       @for (item of recommend(); track $index) {
         <div
           class="recommend_item"
-          (mouseover)="handleHoverRecommend(item.id)"
-          (click)="navigateMovie(item.id)"
+          (mouseover)="handleHoverRecommend(item)"
+          (click)="navigateMovie(item)"
         >
           {{ item.title | overviewControl: 18 }}
         </div>
@@ -22,22 +22,38 @@
   </div>
   <div class="cover_img_bottom">
     <div class="button_container">
-      <button
-        class="movies"
-        mat-raised-button
-        color="accent"
-        (click)="switchToMovieList()"
-      >
-        Movies
-      </button>
-      <button
-        class="tv"
-        mat-raised-button
-        color="accent"
-        (click)="switchToTvList()"
-      >
-        Tv Show
-      </button>
+      @for (tab of tabs; track tab.type) {
+        <button
+          mat-raised-button
+          color="accent"
+          [class.active]="listType() === tab.type"
+          [attr.aria-current]="listType() === tab.type ? 'page' : null"
+          (click)="switchTo(tab.type)"
+        >
+          {{ tab.label }}
+        </button>
+      }
+      <div class="search">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="text"
+          autocomplete="off"
+          [formControl]="searchText"
+          [placeholder]="searchLabel()"
+          [attr.aria-label]="searchLabel()"
+          (keyup.escape)="searchText.setValue('')"
+        />
+        @if (searchText.value) {
+          <button
+            type="button"
+            class="clear"
+            aria-label="Clear search"
+            (click)="searchText.setValue('')"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </div>
     </div>
   </div>
   <div class="cover_img_left"></div>

@@ -10,13 +10,14 @@ import { Router } from '@angular/router';
 
 import { TmdbService } from 'src/app/services/tmdb/tmdb.service';
 import { RouterScrollService } from 'src/app/services/scroll/router-scroll.service';
+import { MEDIA_ROUTE } from 'src/app/services/interfaces/media-type.interface';
 import { Movie } from 'src/app/services/interfaces/movie.interface';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { NgStyle, UpperCasePipe } from '@angular/common';
+import { DatePipe, NgStyle, UpperCasePipe } from '@angular/common';
 
 @Component({
   standalone: true,
-  imports: [SharedModule, NgStyle, UpperCasePipe],
+  imports: [SharedModule, DatePipe, NgStyle, UpperCasePipe],
   selector: 'app-item',
   templateUrl: './item.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -24,6 +25,8 @@ import { NgStyle, UpperCasePipe } from '@angular/common';
 })
 export class ItemComponent {
   movie = input.required<Movie>();
+  /* say if it is a movie or a TV show, for lists that mix both */
+  showType = input(false);
   hasPoster_img = true;
 
   poster_img_high = computed(() => {
@@ -39,16 +42,6 @@ export class ItemComponent {
       return '';
     }
   });
-  year = computed(() => {
-    const date = this.movie().release_date;
-    const air_date = this.movie().first_air_date;
-    if (date) {
-      return new Date(date).getFullYear();
-    } else if (air_date) {
-      return new Date(air_date).getFullYear();
-    }
-    return '';
-  });
   isLoading = false;
 
   constructor(
@@ -58,6 +51,6 @@ export class ItemComponent {
 
   gotoDetailPage() {
     this.isLoading = true;
-    this.router.navigate(['/movies', this.movie().id]);
+    this.router.navigate([MEDIA_ROUTE[this.movie().media_type ?? 'movie'], this.movie().id]);
   }
 }

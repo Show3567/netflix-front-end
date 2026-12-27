@@ -12,17 +12,24 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   CdkVirtualScrollViewport,
   ScrollDispatcher,
   ScrollingModule,
 } from '@angular/cdk/scrolling';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { EMPTY, Observable, Subject, of } from 'rxjs';
+import {
+  catchError,
+  distinctUntilChanged,
+  finalize,
+  map,
+  switchMap,
+  takeUntil,
+  tap,
+} from 'rxjs/operators';
 
-import { DiscoverMovie } from 'src/app/services/interfaces/discoverMovies.interface';
-import { DiscoverTv } from 'src/app/services/interfaces/discoverTv.interface';
+import { ListType } from 'src/app/services/interfaces/media-type.interface';
 import { TmdbService } from 'src/app/services/tmdb/tmdb.service';
 import { Movie } from 'src/app/services/interfaces/movie.interface';
 
@@ -43,8 +50,9 @@ import { isPlatformBrowser } from '@angular/common';
 })
 export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   movieSignal: Signal<Movie[][]> = computed(() => {
-    const movies = this.tmdbService.movieSignal();
-    console.log('list movies: ', movies);
+    const movies = this.query()
+      ? this.tmdbService.searchSignal()
+      : this.tmdbService.listItems(this.listType);
 
     const list: Movie[][] = [];
     const movieList = [...movies];
@@ -61,33 +69,51 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
     return list;
   });
 
-  recommendSignal!: Signal<Movie[]>;
-  showSearchForm = signal(true);
+  private readonly names: Record<ListType, string> = {
+    all: 'movies or TV shows',
+    movie: 'movies',
+    tv: 'TV shows',
+  };
+
+  recommendSignal = computed(() =>
+    this.tmdbService.listItems(this.listType).slice(0, 7),
+  );
+  /* the search text, taken from the url: /movies?q=... */
+  query = signal('');
+  searchState = signal<'loading' | 'done' | 'failed'>('done');
+  searchMessage = computed(() => {
+    if (!this.query()) return '';
+    if (this.searchState() === 'loading') return 'Searching...';
+    if (this.searchState() === 'failed') {
+      return 'The search did not work. Please try again.';
+    }
+    return this.movieSignal().length
+      ? ''
+      : `No ${this.names[this.listType]} found for "${this.query()}"`;
+  });
 
   noRecommendImg = '/assets/video/VGA-no-signal-image.jpeg';
   finished = false;
-  currentId = signal(0);
+  current = signal<Movie | undefined>(undefined);
   showRecommendImg = computed(() => {
-    const movie = this.recommendSignal().find(
-      (item: Movie | any) => +item.id === +this.currentId(),
-    );
-    return movie && movie.backdrop_path
+    const movie = this.current();
+    return movie?.backdrop_path
       ? this.tmdbService.getMovieImagePath('w1280', movie.backdrop_path)
       : this.noRecommendImg;
   });
   @ViewChild(CdkVirtualScrollViewport) viewport!: CdkVirtualScrollViewport;
 
-  private baseSearchMovie: DiscoverMovie = {
-    page: 1,
-    year: 2024,
-  };
-  private baseSearchTv: DiscoverTv = {
-    page: 1,
-  };
   private isloading = signal(false);
-  private readonly scrollPositionKey = 'movielist';
   private notifier = new Subject();
   private currentOffset = 0;
+
+  get listType(): ListType {
+    return this.route.snapshot.data['listType'];
+  }
+  private get scrollPositionKey(): string {
+    const list = `${this.listType}list`;
+    return this.query() ? `${list}?${this.query()}` : list;
+  }
 
   get itemSizePx(): number {
     return this.remToPx(33);
@@ -96,6 +122,7 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   // * ~~~~~~~~~~ lifecycle ~~~~~~~~~~
   constructor(
     private readonly tmdbService: TmdbService,
+    private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly titleService: Title,
     private readonly routerScroll: RouterScrollService,
@@ -105,30 +132,33 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.titleService.setTitle(`${this.prodTitle}-Movies`);
+    const titles = { all: 'Browse', movie: 'Movies', tv: 'TvShows' };
+    this.titleService.setTitle(`${this.prodTitle}-${titles[this.listType]}`);
+
+    this.runSearches();
 
     this.tmdbService
-      .getDiscoverMovie(this.baseSearchMovie)
+      .loadList(this.listType)
       .pipe(takeUntil(this.notifier))
-      .subscribe((e) => {
-        this.handleHoverRecommend(this.tmdbService.recommendSignal()[0].id);
-      });
-
-    this.recommendSignal = this.tmdbService.recommendSignal;
+      .subscribe(() => this.handleHoverRecommend(this.recommendSignal()[0]));
   }
   ngAfterViewInit(): void {
+    const [saved] = this.routerScroll.positions[this.scrollPositionKey] ?? [0];
+    this.currentOffset = saved;
+
     setTimeout(() => {
       this.viewport?.checkViewportSize();
-      this.viewport.scrollToOffset(
-        this.routerScroll.positions[this.scrollPositionKey][0] +
-          this.itemSizePx * 2,
-        'auto',
-      );
+      if (saved) this.viewport?.scrollToOffset(saved, 'auto');
     }, 100);
-    this.viewport.scrolledIndexChange
+
+    // The whole page scrolls, banner included. The viewport's own offset leaves
+    // out the banner, so read the position from the element that scrolls.
+    const { scrollable } = this.viewport;
+    scrollable
+      .elementScrolled()
       .pipe(takeUntil(this.notifier))
       .subscribe(() => {
-        this.currentOffset = this.viewport.measureScrollOffset('top');
+        this.currentOffset = scrollable.getElementRef().nativeElement.scrollTop;
       });
   }
   ngOnDestroy(): void {
@@ -137,26 +167,56 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // * ~~~~~~~~~~ lifecycle ~~~~~~~~~~
-  handleHoverRecommend(id: number) {
-    this.currentId.set(id);
+  handleHoverRecommend(movie: Movie | undefined) {
+    this.current.set(movie);
+  }
+  /* the url holds the search, so refresh and the back button keep it */
+  updateQuery(query: string) {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: query || null },
+      replaceUrl: true,
+    });
+  }
+  private runSearches() {
+    this.route.queryParamMap
+      .pipe(
+        map((params) => params.get('q')?.trim() ?? ''),
+        distinctUntilChanged(),
+        tap((query) => {
+          this.query.set(query);
+          this.searchState.set(query ? 'loading' : 'done');
+        }),
+        switchMap((query) =>
+          query
+            ? this.tmdbService.search(this.listType, query).pipe(
+                map(() => 'done' as const),
+                catchError(() => of('failed' as const)),
+              )
+            : EMPTY,
+        ),
+        takeUntil(this.notifier),
+      )
+      .subscribe((state) => this.searchState.set(state));
   }
   onScroll() {
     const end = this.viewport.getRenderedRange().end;
     const total = this.viewport.getDataLength();
     const threshold = 2;
 
-    if (end >= total - threshold && !this.isloading()) {
+    // an empty list is still waiting for its first page
+    if (total && end >= total - threshold && !this.isloading()) {
       this.isloading.set(true);
-      this.tmdbService
-        .handleScrol()
-        .pipe(takeUntil(this.notifier))
-        .subscribe((movies) => {
-          this.isloading.set(false);
-        });
+      const nextPage$: Observable<unknown> = this.query()
+        ? this.tmdbService.handleSearchScroll()
+        : this.tmdbService.loadMore(this.listType);
+      nextPage$
+        .pipe(
+          takeUntil(this.notifier),
+          finalize(() => this.isloading.set(false)),
+        )
+        .subscribe();
     }
-  }
-  navigateMovie(id: number) {
-    this.router.navigate(['/movies', id]);
   }
   trackByFn(i: number, item: Movie[]) {
     return item[0].id;
@@ -179,26 +239,5 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   private stopObs() {
     this.notifier.next(null);
     this.notifier.complete();
-  }
-
-  //& ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Switch Movie & TV
-  switchToMoiveList() {
-    // window.scrollTo(0, 10000);
-    // this.tmdbService
-    //   .getDiscoverMovie(this.baseSearchMovie)
-    //   .subscribe((data) => {
-    //     this.movies = [...data];
-    //     this.recommend = [...this.movies.slice(0, 7)];
-    //     this.recommend[0].id &&
-    //       this.handleHoverRecommend(this.recommend[0].id + '');
-    //   });
-  }
-  switchToTvList() {
-    // this.tmdbService.getDiscoverTV(this.baseSearchTv).subscribe((data) => {
-    //   this.movies = [...data];
-    //   this.recommend = [...this.movies.slice(0, 7)];
-    //   this.recommend[0].id &&
-    //     this.handleHoverRecommend(this.recommend[0].id + '');
-    // });
   }
 }

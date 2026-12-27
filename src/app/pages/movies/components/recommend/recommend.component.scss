@@ -2,16 +2,27 @@
 
 .movie_Recommend {
   position: relative;
-  height: 50vh;
+  // Grows with the width like the 16:9 picture, so the picture keeps its frame.
+  // Stops at 75vh to leave room for the first row of titles.
+  height: clamp(24rem, 56.25vw, 75vh);
   width: 100vw;
-  background-color: rgb(29, 17, 2);
+  background-color: $page_background;
 
   .cover_img_bottom {
     position: absolute;
     bottom: 0;
-    height: 30%;
+    height: 50%;
     width: 100%;
-    background: linear-gradient(to top, black, rgba(0, 0, 0, 0));
+    // several steps, so the picture melts into the page without a visible edge
+    background: linear-gradient(
+      to top,
+      $page_background 0%,
+      rgba($page_background, 0.92) 12%,
+      rgba($page_background, 0.7) 30%,
+      rgba($page_background, 0.35) 55%,
+      rgba($page_background, 0.1) 80%,
+      rgba($page_background, 0) 100%
+    );
     z-index: 5;
     @include flex();
 
@@ -21,8 +32,46 @@
       width: 90vw;
       padding: 1.875rem;
 
-      button {
-        margin-right: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 18rem;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid rgb(204, 204, 204);
+        border-radius: 20px;
+        background-color: rgba(0, 0, 0, 0.6);
+        color: white;
+
+        &:focus-within {
+          border-color: #e91e63;
+        }
+        input {
+          flex: 1;
+          min-width: 0;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: inherit;
+          font-size: 1rem;
+        }
+        .clear {
+          display: flex;
+          border: 0;
+          background: transparent;
+          color: inherit;
+          cursor: pointer;
+        }
+      }
+      button.active {
+        background-color: #8d143c;
+        color: white;
       }
     }
   }
@@ -31,14 +80,22 @@
     left: 0;
     height: 100%;
     width: 40%;
-    background: linear-gradient(to right, black, rgba(0, 0, 0, 0));
+    background: linear-gradient(
+      to right,
+      $page_background,
+      rgba($page_background, 0)
+    );
   }
   .cover_img_right {
     position: absolute;
     right: 0;
     height: 100%;
     width: 40%;
-    background: linear-gradient(to left, black, rgba(0, 0, 0, 0));
+    background: linear-gradient(
+      to left,
+      $page_background,
+      rgba($page_background, 0)
+    );
   }
 
   .recommend_list {
@@ -47,7 +104,7 @@
     background-color: rgba(0, 0, 0, 0);
     height: 50%;
     width: 30em;
-    margin-top: 10em;
+    top: 22%;
     z-index: 10;
     @include flex(space-around, flex-start, column);
 

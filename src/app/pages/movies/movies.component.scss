@@ -1,7 +1,7 @@
 @import "../../../styles.variables.scss";
 
 .movie_list {
-  background-color: rgba(13, 13, 13, 0.947);
+  background-color: $page_background;
   border: 1px solid black;
   height: 100vh;
   width: 100vw;
@@ -12,6 +12,12 @@
 
   app-recommend {
     position: relative;
+  }
+
+  .search_message {
+    padding: 3rem 1rem;
+    font-size: 1.3rem;
+    color: rgb(204, 204, 204);
   }
 
   cdk-virtual-scroll-viewport {
@@ -26,6 +32,11 @@
       width: 100%;
       justify-content: center;
       align-items: center;
+    }
+
+    // no line between the banner and the first row: the banner fades out there
+    .movie_row.first .hr {
+      visibility: hidden;
     }
 
     .movie_row_container {

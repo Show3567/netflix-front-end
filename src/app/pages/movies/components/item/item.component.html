@@ -15,6 +15,12 @@
     <div class="bk-cover"></div>
   </div>
 
+  @if (showType()) {
+    <span class="media_type">
+      {{ movie().media_type === 'tv' ? 'TV Show' : 'Movie' }}
+    </span>
+  }
+
   <div class="content">
     <div class="movie_poster">
       @if (hasPoster_img) {
@@ -28,11 +34,13 @@
     </h3>
     <div class="simple_inof">
       <div class="yr_len_vo">
-        <span class="publish_year">{{ year() }}</span>
+        <span class="publish_year">{{
+          movie().release_date | date: 'MMM y'
+        }}</span>
         <span class="lenguage">{{
           movie().original_language | uppercase
         }}</span>
-        <span class="vote">{{ movie().vote_average }}</span>
+        <span class="vote">{{ movie().vote_average?.toFixed(1) }}</span>
       </div>
       <p>
         {{ movie().overview | overviewControl: 95 }}
