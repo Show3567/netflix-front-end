@@ -1,5 +1,5 @@
 import { CurrencyPipe, NgClass } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth/auth.service';
 
@@ -11,6 +11,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule, NgClass, CurrencyPipe],
   selector: 'app-page-four',
   templateUrl: './page-four.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./page-four.component.scss'],
 })
 export class PageFourComponent implements OnInit {

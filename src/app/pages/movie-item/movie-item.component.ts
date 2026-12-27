@@ -1,4 +1,10 @@
-import { Component, Inject, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  Inject,
+  OnInit,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { YouTubePlayer } from '@angular/youtube-player';
 import { ActivatedRoute } from '@angular/router';
@@ -20,6 +26,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule, NgStyle],
   selector: 'app-movie-item',
   templateUrl: './movie-item.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./movie-item.component.scss'],
 })
 export class MovieItemComponent implements OnInit {

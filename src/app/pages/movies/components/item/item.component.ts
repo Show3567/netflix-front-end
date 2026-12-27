@@ -1,4 +1,11 @@
-import { Component, Input, OnInit, computed, input } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  computed,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import { TmdbService } from 'src/app/services/tmdb/tmdb.service';
@@ -12,6 +19,7 @@ import { NgStyle, UpperCasePipe } from '@angular/common';
   imports: [SharedModule, NgStyle, UpperCasePipe],
   selector: 'app-item',
   templateUrl: './item.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./item.component.scss'],
 })
 export class ItemComponent {

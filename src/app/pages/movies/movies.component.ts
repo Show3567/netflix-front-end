@@ -9,6 +9,7 @@ import {
   ViewChild,
   computed,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
@@ -37,6 +38,7 @@ import { isPlatformBrowser } from '@angular/common';
   imports: [SharedModule, ScrollingModule, ItemComponent, RecommendComponent],
   selector: 'app-movies',
   templateUrl: './movies.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./movies.component.scss'],
 })
 export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {

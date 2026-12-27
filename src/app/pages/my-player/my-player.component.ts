@@ -1,4 +1,8 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
@@ -7,6 +11,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './my-player.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './my-player.component.scss',
 })
 export class MyPlayerComponent {

@@ -4,6 +4,7 @@ import {
   makeStateKey,
   OnInit,
   TransferState,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { SharedModule } from './shared/shared.module';
 import {
@@ -21,6 +22,7 @@ const RENDERED_KEY = makeStateKey<boolean>('home-rendered');
   imports: [RouterOutlet, SharedModule],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   host: { ngSkipHydration: 'true' },
 })
 export class AppComponent implements OnInit {

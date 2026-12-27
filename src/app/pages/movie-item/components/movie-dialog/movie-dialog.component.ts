@@ -1,4 +1,9 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import {
+  Component,
+  Inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Video } from 'src/app/services/interfaces/video.interface';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -8,6 +13,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   selector: 'app-movie-dialog',
   templateUrl: './movie-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./movie-dialog.component.scss'],
 })
 export class MovieDialogComponent implements OnInit {

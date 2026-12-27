@@ -10,6 +10,7 @@ import { TmdbService } from '../tmdb/tmdb.service';
 import {
   provideHttpClient,
   withInterceptorsFromDi,
+  withXhr,
 } from '@angular/common/http';
 import { AppUser } from '../interfaces/user-login.interface';
 import { AuthDto } from '../interfaces/authDto.interface';
@@ -25,7 +26,7 @@ describe('AuthService', () => {
       providers: [
         AuthService,
         TmdbService,
-        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClient(withXhr(), withInterceptorsFromDi()),
         provideHttpClientTesting(),
       ],
     });

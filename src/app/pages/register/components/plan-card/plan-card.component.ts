@@ -1,4 +1,9 @@
-import { Component, Input, input } from '@angular/core';
+import {
+  Component,
+  Input,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Plan } from 'src/app/services/interfaces/plan.interface';
 import { SharedModule } from 'src/app/shared/shared.module';
 
@@ -7,6 +12,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   selector: 'app-plan-card',
   templateUrl: './plan-card.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './plan-card.component.scss',
 })
 export class PlanCardComponent {

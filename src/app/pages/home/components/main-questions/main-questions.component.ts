@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -11,6 +11,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   selector: 'app-main-questions',
   templateUrl: './main-questions.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main-questions.component.scss'],
 })
 export class MainQuestionsComponent implements OnInit {

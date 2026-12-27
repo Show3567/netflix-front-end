@@ -1,13 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AppComponent } from './app.component';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
-    selector: 'app-home',
-    template: `<div>Home Page</div>`,
-    standalone: false
+  selector: 'app-home',
+  template: `<div>Home Page</div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false,
 })
 class HomeComponent {}
 
@@ -19,11 +20,12 @@ fdescribe('AppComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
+        AppComponent,
         RouterTestingModule.withRoutes([
-          { path: '/home', component: HomeComponent },
+          { path: 'home', component: HomeComponent },
         ]),
       ],
-      declarations: [AppComponent, HomeComponent],
+      declarations: [HomeComponent],
     }).compileComponents();
 
     router = TestBed.inject(Router);

@@ -7,6 +7,7 @@ import {
   inject,
   model,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { TmdbService } from 'src/app/services/tmdb/tmdb.service';
@@ -15,6 +16,7 @@ import { TmdbService } from 'src/app/services/tmdb/tmdb.service';
   selector: 'app-main-header',
   templateUrl: './main-header.component.html',
   styleUrls: ['./main-header.component.scss'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
 export class MainHeaderComponent implements OnInit, AfterViewInit {

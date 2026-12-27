@@ -1,4 +1,10 @@
-import { Component, Inject, OnInit, Signal } from '@angular/core';
+import {
+  Component,
+  Inject,
+  OnInit,
+  Signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -16,6 +22,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   selector: 'app-login',
   templateUrl: './login.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./login.component.scss'],
 })
 export class LoginComponent implements OnInit {

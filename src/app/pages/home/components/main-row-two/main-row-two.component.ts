@@ -8,6 +8,7 @@ import {
   ViewChild,
   inject,
   input,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { SharedModule } from 'src/app/shared/shared.module';
 
@@ -16,6 +17,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule, NgClass],
   selector: 'app-main-row-two',
   templateUrl: './main-row-two.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main-row-two.component.scss'],
 })
 export class MainRowTwoComponent implements OnInit, AfterViewInit {

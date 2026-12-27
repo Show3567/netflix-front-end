@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, UntypedFormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth/auth.service';
@@ -10,6 +10,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule, NgClass],
   selector: 'app-page-two-ii',
   templateUrl: './page-two-ii.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./page-two-ii.component.scss'],
 })
 export class PageTwoIiComponent implements OnInit {

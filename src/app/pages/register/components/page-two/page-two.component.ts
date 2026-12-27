@@ -1,4 +1,9 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import {
+  Component,
+  Inject,
+  OnInit,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   AbstractControl,
   AsyncValidatorFn,
@@ -22,6 +27,7 @@ import { NgClass } from '@angular/common';
   imports: [SharedModule, NgClass],
   selector: 'app-page-two',
   templateUrl: './page-two.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./page-two.component.scss'],
 })
 export class PageTwoComponent implements OnInit {

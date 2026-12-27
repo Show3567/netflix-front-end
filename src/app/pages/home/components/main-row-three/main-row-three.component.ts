@@ -1,4 +1,10 @@
-import { Component, Input, OnInit, input } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnInit,
+  input,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
@@ -6,6 +12,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   selector: 'app-main-row-three',
   templateUrl: './main-row-three.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main-row-three.component.scss'],
 })
 export class MainRowThreeComponent {

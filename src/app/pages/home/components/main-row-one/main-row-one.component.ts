@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -13,6 +13,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   imports: [SharedModule],
   selector: 'app-main-row-one',
   templateUrl: './main-row-one.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main-row-one.component.scss'],
 })
 export class MainRowOneComponent implements OnInit {

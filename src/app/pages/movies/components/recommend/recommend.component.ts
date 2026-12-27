@@ -1,5 +1,11 @@
 import { NgStyle } from '@angular/common';
-import { Component, inject, input, output } from '@angular/core';
+import {
+  Component,
+  inject,
+  input,
+  output,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 import { Movie } from 'src/app/services/interfaces/movie.interface';
 import { SharedModule } from 'src/app/shared/shared.module';
@@ -9,6 +15,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
   selector: 'app-recommend',
   imports: [SharedModule, NgStyle],
   templateUrl: './recommend.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './recommend.component.scss',
 })
 export class RecommendComponent {
