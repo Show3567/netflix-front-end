@@ -3,7 +3,7 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from 'src/app/services/auth/auth.service';
 
-import { UserRole } from 'src/app/services/interfaces/user-auth.interface';
+import { PlanType } from 'src/app/services/interfaces/plan.interface';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 @Component({
@@ -32,7 +32,7 @@ export class PageFourComponent implements OnInit {
       Resolution: '4K + HDR',
     },
   };
-  selecedColumn: 'USER' | 'SUPERUSER' | 'ADMIN' = 'ADMIN';
+  selectedPlan: PlanType = 'PREMIUM';
 
   constructor(
     private readonly router: Router,
@@ -40,27 +40,25 @@ export class PageFourComponent implements OnInit {
   ) {}
   ngOnInit(): void {}
 
-  selectPlan(user: 'USER' | 'SUPERUSER' | 'ADMIN') {
-    this.selecedColumn = user;
+  selectPlan(plan: PlanType) {
+    this.selectedPlan = plan;
   }
   handleNavigate() {
     const { jwtToken } = this.authService.userSignal();
 
     if (jwtToken) {
       this.authService
-        .upgradePermission({
-          role: UserRole[this.selecedColumn],
-        })
+        .changePlan({ plan: this.selectedPlan })
         .subscribe(
           () => {},
           (error) => {
-            console.log('show error for updateUserPermission: ', error);
+            console.log('show error for changePlan: ', error);
           },
         );
       this.router.navigate(['/movies']);
     } else {
       this.authService
-        .signup({ role: UserRole[this.selecedColumn] })
+        .signup({ plan: this.selectedPlan })
         .subscribe();
       this.router.navigate(['/login']);
     }

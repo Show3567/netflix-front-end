@@ -3,7 +3,10 @@ import { mergeApplicationConfig, ApplicationConfig } from '@angular/core';
 import { appConfig } from './app.config';
 
 const serverRoutes: ServerRoute[] = [
-  { path: 'movies/:id', renderMode: RenderMode.Server },
+  // The session lives in localStorage, so pages behind a login can only be
+  // rendered in the browser.
+  { path: 'movies', renderMode: RenderMode.Client },
+  { path: 'movies/:id', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Prerender },
 ];
 

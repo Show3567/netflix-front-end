@@ -55,7 +55,8 @@ export class PageTwoComponent implements OnInit {
 
     this.form = this.fb.group({
       email: [initemailVal, [Validators.email], [this.hasEmail()]],
-      password: [''],
+      // Same limits as the backend.
+      password: ['', [Validators.minLength(8), Validators.maxLength(72)]],
     });
   }
 

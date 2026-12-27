@@ -5,7 +5,8 @@ import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { JwtHelperService } from '@auth0/angular-jwt';
 
-import { AppUserAuth, UserRole } from '../interfaces/user-auth.interface';
+import { AppUserAuth } from '../interfaces/user-auth.interface';
+import { PlanType } from '../interfaces/plan.interface';
 import { AppUser } from '../interfaces/user-login.interface';
 import { TmdbService } from '../tmdb/tmdb.service';
 import { AppUserRegister, UserInfo } from '../interfaces/user-signup.interface';
@@ -74,14 +75,14 @@ export class WithLocalstorageService {
       ...userInfo,
     };
   }
-  sighup(userRole: { role: UserRole }): Observable<any> {
+  sighup(selectedPlan: { plan: PlanType }): Observable<any> {
     this.appUserRegister = {
       ...this.appUserRegister,
-      ...userRole,
+      ...selectedPlan,
     };
-    const { username, password, email, role } = this.appUserRegister;
+    const { username, password, email, plan } = this.appUserRegister;
 
-    if (!username || !password || !email || !role) {
+    if (!username || !password || !email || !plan) {
       return of('Register failed');
     }
 
@@ -104,13 +105,13 @@ export class WithLocalstorageService {
   }
 
   /* upgrade Uer Permission */
-  upgradePermission(userRole: { role: UserRole }) {
+  changePlan(selectedPlan: { plan: PlanType }) {
     this.stopRefreshTokenTimer();
 
     return this.http
       .patch<{
         accessToken: string;
-      }>([this.authServerPath, 'auth', 'userupdate'].join('/'), userRole)
+      }>([this.authServerPath, 'auth', 'userupdate'].join('/'), selectedPlan)
       .pipe(
         tap(({ accessToken }: { accessToken: string }) => {
           this.setUserValueByToken({ accessToken });

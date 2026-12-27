@@ -5,7 +5,8 @@ import { JwtHelperService } from '@auth0/angular-jwt';
 import { Observable, of, throwError } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 
-import { AppUserAuth, UserRole } from '../interfaces/user-auth.interface';
+import { AppUserAuth } from '../interfaces/user-auth.interface';
+import { PlanType } from '../interfaces/plan.interface';
 import { AppUser } from '../interfaces/user-login.interface';
 import { TmdbService } from '../tmdb/tmdb.service';
 import { AppUserRegister, UserInfo } from '../interfaces/user-signup.interface';
@@ -70,14 +71,14 @@ export class AuthService {
       ...userInfo,
     };
   }
-  signup(userRole: { role: UserRole }): Observable<AuthDto | string> {
+  signup(selectedPlan: { plan: PlanType }): Observable<AuthDto | string> {
     this.appUserRegister = {
       ...this.appUserRegister,
-      ...userRole,
+      ...selectedPlan,
     };
-    const { username, password, email, role } = this.appUserRegister;
+    const { username, password, email, plan } = this.appUserRegister;
 
-    if (!username || !password || !email || !role) return of('Register failed');
+    if (!username || !password || !email || !plan) return of('Register failed');
 
     return this.http
       .post<AuthDto>(
@@ -95,14 +96,14 @@ export class AuthService {
       );
   }
 
-  /* upgrade Uer Permission */
-  upgradePermission(userRole: { role: UserRole }): Observable<AuthDto> {
+  /* change plan; the backend decides which role the plan grants */
+  changePlan(selectedPlan: { plan: PlanType }): Observable<AuthDto> {
     // this.stopRefreshTokenTimer();
 
     return this.http
       .patch<AuthDto>(
         [this.authServerPath, 'auth', 'userupdate'].join('/'),
-        userRole,
+        selectedPlan,
       )
       .pipe(
         tap(({ accessToken, role }: AuthDto) => {
@@ -121,8 +122,9 @@ export class AuthService {
     if (this.isBrowser) {
       token = localStorage.getItem('access_token');
     }
+    // No session to restore. Stay on the current page: the route guards decide
+    // where signed-out users may go.
     if (!token) {
-      this.router.navigate(['/']);
       return of('err');
     }
     const headers = new HttpHeaders().set('Authorization', token);

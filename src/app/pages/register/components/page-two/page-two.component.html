@@ -34,9 +34,17 @@
       </mat-form-field>
       <mat-form-field appearance="fill">
         <mat-label>Add a password</mat-label>
-        <input matInput formControlName="password" required />
-        @if (password?.invalid) {
+        <input
+          matInput
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+          required
+        />
+        @if (password?.hasError("required")) {
           <mat-error>Password is required!</mat-error>
+        } @else if (password?.invalid) {
+          <mat-error>Use 8 to 72 characters</mat-error>
         }
       </mat-form-field>
       <button

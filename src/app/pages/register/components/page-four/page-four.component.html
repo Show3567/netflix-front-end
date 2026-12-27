@@ -17,11 +17,11 @@
     <div class="plan_table">
       <div class="plan_icon">
         <div class="description"></div>
-        <div [ngClass]="{ val_container: true }" (click)="selectPlan('USER')">
+        <div [ngClass]="{ val_container: true }" (click)="selectPlan('BASIC')">
           <div
-            [ngClass]="{ plan: true, plan_selected: selecedColumn === 'USER' }"
+            [ngClass]="{ plan: true, plan_selected: selectedPlan === 'BASIC' }"
           >
-            @if (selecedColumn === "USER") {
+            @if (selectedPlan === "BASIC") {
               <div [ngClass]="{ arrow: true }"></div>
             }
             Basic
@@ -29,25 +29,25 @@
         </div>
         <div
           [ngClass]="{ val_container: true }"
-          (click)="selectPlan('SUPERUSER')"
+          (click)="selectPlan('STANDARD')"
         >
           <div
             [ngClass]="{
               plan: true,
-              plan_selected: selecedColumn === 'SUPERUSER'
+              plan_selected: selectedPlan === 'STANDARD'
             }"
           >
-            @if (selecedColumn === "SUPERUSER") {
+            @if (selectedPlan === "STANDARD") {
               <div [ngClass]="{ arrow: true }"></div>
             }
             Standard
           </div>
         </div>
-        <div [ngClass]="{ val_container: true }" (click)="selectPlan('ADMIN')">
+        <div [ngClass]="{ val_container: true }" (click)="selectPlan('PREMIUM')">
           <div
-            [ngClass]="{ plan: true, plan_selected: selecedColumn === 'ADMIN' }"
+            [ngClass]="{ plan: true, plan_selected: selectedPlan === 'PREMIUM' }"
           >
-            @if (selecedColumn === "ADMIN") {
+            @if (selectedPlan === "PREMIUM") {
               <div [ngClass]="{ arrow: true }"></div>
             }
             Premium
@@ -56,57 +56,57 @@
       </div>
       <div class="m_price border_bt row">
         <div class="description">Monthly price</div>
-        <div [ngClass]="{ val_container: true, red: selecedColumn === 'USER' }">
+        <div [ngClass]="{ val_container: true, red: selectedPlan === 'BASIC' }">
           {{ plans.Basic.MonthlyPrice | currency }}
         </div>
         <div
           [ngClass]="{
             val_container: true,
-            red: selecedColumn === 'SUPERUSER'
+            red: selectedPlan === 'STANDARD'
           }"
         >
           {{ plans.Standard.MonthlyPrice | currency }}
         </div>
         <div
-          [ngClass]="{ val_container: true, red: selecedColumn === 'ADMIN' }"
+          [ngClass]="{ val_container: true, red: selectedPlan === 'PREMIUM' }"
         >
           {{ plans.Premium.MonthlyPrice | currency }}
         </div>
       </div>
       <div class="v_quality border_bt row">
         <div class="description">Video quality</div>
-        <div [ngClass]="{ val_container: true, red: selecedColumn === 'USER' }">
+        <div [ngClass]="{ val_container: true, red: selectedPlan === 'BASIC' }">
           {{ plans.Basic.VideoQuality }}
         </div>
         <div
           [ngClass]="{
             val_container: true,
-            red: selecedColumn === 'SUPERUSER'
+            red: selectedPlan === 'STANDARD'
           }"
         >
           {{ plans.Standard.VideoQuality }}
         </div>
         <div
-          [ngClass]="{ val_container: true, red: selecedColumn === 'ADMIN' }"
+          [ngClass]="{ val_container: true, red: selectedPlan === 'PREMIUM' }"
         >
           {{ plans.Premium.VideoQuality }}
         </div>
       </div>
       <div class="resolution border_bt row">
         <div class="description">Resolution</div>
-        <div [ngClass]="{ val_container: true, red: selecedColumn === 'USER' }">
+        <div [ngClass]="{ val_container: true, red: selectedPlan === 'BASIC' }">
           {{ plans.Basic.Resolution }}
         </div>
         <div
           [ngClass]="{
             val_container: true,
-            red: selecedColumn === 'SUPERUSER'
+            red: selectedPlan === 'STANDARD'
           }"
         >
           {{ plans.Standard.Resolution }}
         </div>
         <div
-          [ngClass]="{ val_container: true, red: selecedColumn === 'ADMIN' }"
+          [ngClass]="{ val_container: true, red: selectedPlan === 'PREMIUM' }"
         >
           {{ plans.Premium.Resolution }}
         </div>
@@ -115,19 +115,19 @@
         <div class="description">
           Watch on your TV, computer, mobile phone and tablet
         </div>
-        <div [ngClass]="{ val_container: true, red: selecedColumn === 'USER' }">
+        <div [ngClass]="{ val_container: true, red: selectedPlan === 'BASIC' }">
           <mat-icon>done</mat-icon>
         </div>
         <div
           [ngClass]="{
             val_container: true,
-            red: selecedColumn === 'SUPERUSER'
+            red: selectedPlan === 'STANDARD'
           }"
         >
           <mat-icon>done</mat-icon>
         </div>
         <div
-          [ngClass]="{ val_container: true, red: selecedColumn === 'ADMIN' }"
+          [ngClass]="{ val_container: true, red: selectedPlan === 'PREMIUM' }"
         >
           <mat-icon>done</mat-icon>
         </div>

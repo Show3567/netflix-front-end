@@ -1,3 +1,5 @@
+export type PlanType = 'BASIC' | 'STANDARD' | 'PREMIUM';
+
 export interface Plan {
   id: number;
   planTitle: string;

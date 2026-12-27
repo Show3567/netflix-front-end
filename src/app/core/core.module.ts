@@ -12,6 +12,8 @@ import { TmdbService } from '../services/tmdb/tmdb.service';
 import { WithCookieService } from '../services/auth/with-cookie.service';
 import { AuthService } from '../services/auth/auth.service';
 
+import { environment } from 'src/environments/environment';
+
 import { appInitializer } from './app.initializer';
 
 //* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ injection token
@@ -30,7 +32,7 @@ export class CoreModule {
         //* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ Reuse values
         {
           provide: AUTHSERVER,
-          useValue: 'http://localhost:5566/api/v1',
+          useValue: environment.apiUrl,
         },
         {
           provide: ProdTitle,

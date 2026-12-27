@@ -46,3 +46,6 @@ testem.log
 Thumbs.db
 
 /package-lock.json
+
+# private keys, never commit
+SECRETS.local.md

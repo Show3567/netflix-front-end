@@ -7,11 +7,49 @@ import {
 import express from 'express';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { environment } from './environments/environment';
 
 const serverDistFolder = dirname(fileURLToPath(import.meta.url));
 const browserDistFolder = resolve(serverDistFolder, '../browser');
 
 const app = express();
+app.disable('x-powered-by');
+
+/**
+ * Security headers. When the app starts loading something from a new domain,
+ * add that domain here or the browser will block it.
+ */
+const apiOrigin = /^https?:/.test(environment.apiUrl)
+  ? new URL(environment.apiUrl).origin
+  : '';
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' https://www.youtube.com",
+  // Angular adds component styles as inline <style> elements.
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "img-src 'self' data: https://image.tmdb.org https://i.ytimg.com",
+  `connect-src 'self' ${apiOrigin}`.trim(),
+  'frame-src https://www.youtube.com https://www.youtube-nocookie.com',
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
+
+app.use((_req, res, next) => {
+  res.setHeader('Content-Security-Policy', contentSecurityPolicy);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  // YouTube refuses to play embedded videos when it gets no referrer.
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader(
+    'Permissions-Policy',
+    'camera=(), microphone=(), geolocation=()',
+  );
+  next();
+});
+
 const angularApp = new AngularNodeAppEngine({
   // TODO: This is a security-sensitive option. Remove if not needed. For more information, see https://angular.dev/best-practices/security#configuring-trusted-proxy-headers
   trustProxyHeaders: ['x-forwarded-host', 'x-forwarded-proto'],

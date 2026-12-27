@@ -58,7 +58,10 @@
             "ssr": {
               "entry": "src/server.ts"
             },
-            "outputMode": "server"
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": ["localhost", "127.0.0.1"]
+            }
           },
           "configurations": {
             "production": {
@@ -80,7 +83,15 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": true
+              }
             },
             "staging": {
               "fileReplacements": [

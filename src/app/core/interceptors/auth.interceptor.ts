@@ -8,9 +8,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const authServerPath = inject(AUTHSERVER);
 
   const user = authService.userSignal();
-  const isApiUrl = req.url.startsWith(`${authServerPath}/auth/sign`);
+  // The token must never be sent to any other server.
+  const isApiUrl = req.url.startsWith(`${authServerPath}/`);
+  const isSignInOrUp = req.url.startsWith(`${authServerPath}/auth/sign`);
 
-  if (user && user.jwtToken && !isApiUrl) {
+  if (user && user.jwtToken && isApiUrl && !isSignInOrUp) {
     req = req.clone({
       setHeaders: { Authorization: user.jwtToken },
     });

@@ -5,6 +5,7 @@
 export const environment = {
   production: false,
   staging: false,
+  apiUrl: 'http://localhost:5566/api/v1',
 };
 
 /*
