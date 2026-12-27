@@ -4,6 +4,7 @@
   position: relative;
   height: 38.75rem;
   width: 76.9rem;
+  max-width: 100%;
   background: rgba(0, 0, 0, 0.95);
   border-radius: 0.5px;
   @include flex();
@@ -14,8 +15,16 @@
 
   .video_list {
     height: 100%;
+    max-width: 100%;
     flex-wrap: nowrap;
     @include flex();
+
+    // The player sets its size in pixels; let it shrink in small windows.
+    youtube-player,
+    youtube-player ::ng-deep iframe,
+    youtube-player ::ng-deep youtube-player-placeholder {
+      max-width: 100%;
+    }
 
     .no_signal {
       position: absolute;
@@ -24,6 +33,7 @@
       img:nth-child(1) {
         height: $reuse_600;
         width: $reuse_1200;
+        max-width: 100%;
       }
       img:nth-child(2) {
         position: absolute;
