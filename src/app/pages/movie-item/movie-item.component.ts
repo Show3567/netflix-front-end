@@ -80,6 +80,8 @@ export class MovieItemComponent implements OnInit {
       },
       backdropClass: 'backdropBackground',
       panelClass: 'my-panel',
+      // Material limits dialogs to 560px by default, which cuts off the video.
+      maxWidth: '95vw',
     });
 
     dialogRef.afterClosed().subscribe((result) => {

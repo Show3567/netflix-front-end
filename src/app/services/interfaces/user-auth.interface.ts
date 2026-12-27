@@ -2,8 +2,7 @@ export class AppUserAuth {
   id?: string;
   username?: string;
   email?: string;
-  role?: UserRole = UserRole.USER;
-  jwtToken?: string;
+  role?: UserRole;
 }
 
 export enum UserRole {

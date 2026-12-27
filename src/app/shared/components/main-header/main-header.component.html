@@ -22,7 +22,7 @@
     @defer {
       @if (isLogin()) {
         <div class="logout_container">
-          <span> {{ username }} </span>
+          <span> {{ username() }} </span>
           <button mat-raised-button class="signOut_btn" (click)="signOut()">
             Sign Out
           </button>

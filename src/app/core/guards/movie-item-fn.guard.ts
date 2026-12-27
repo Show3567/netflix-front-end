@@ -7,12 +7,8 @@ export const movieItemFnGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
   const authService = inject(AuthService);
 
-  const { jwtToken, role } = authService.userSignal();
-  if (
-    jwtToken &&
-    role &&
-    (role === UserRole.ADMIN || role === UserRole.SUPERUSER)
-  ) {
+  const { role } = authService.userSignal();
+  if (role === UserRole.ADMIN || role === UserRole.SUPERUSER) {
     return true;
   } else {
     router.navigate(['/register/step4'], {

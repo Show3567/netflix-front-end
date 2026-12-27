@@ -134,6 +134,9 @@
       </div>
     </div>
     <div></div>
+    @if (errorMsg) {
+      <p role="alert">{{ errorMsg }}</p>
+    }
     <button mat-raised-button (click)="handleNavigate()">Next</button>
   </div>
 </main>
