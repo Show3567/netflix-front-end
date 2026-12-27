@@ -18,7 +18,13 @@
         </span>
         <span class="fc">| {{ movie.popularity?.toFixed(0) }}</span>
         <span style="margin-left: 2rem" class="fc">
-          {{ movie.runtime }} mins · {{ type }} · {{ date }}
+          @if (isTv) {
+            {{ movie.number_of_seasons }}
+            {{ movie.number_of_seasons === 1 ? 'season' : 'seasons' }}
+          } @else {
+            {{ movie.runtime }} mins
+          }
+          · {{ type }} · {{ date }}
         </span>
       </section>
       <section class="description fc">

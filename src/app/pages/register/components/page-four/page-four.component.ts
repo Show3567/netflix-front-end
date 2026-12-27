@@ -55,7 +55,7 @@ export class PageFourComponent implements OnInit {
       return;
     }
 
-    // on success the service opens /movies
+    // on success the service opens /browse
     this.errorMsg = '';
     (isLoggedIn
       ? this.authService.changePlan(plan)

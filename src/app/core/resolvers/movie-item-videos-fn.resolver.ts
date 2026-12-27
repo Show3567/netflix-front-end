@@ -13,5 +13,5 @@ export const movieItemVideosFnResolver: ResolveFn<Observable<any>> = (
 ) => {
   const tmdbService = inject(TmdbService);
 
-  return tmdbService.getVideo(+route.params.id);
+  return tmdbService.getVideo(+route.params.id, route.data['mediaType']);
 };

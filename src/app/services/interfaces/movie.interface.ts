@@ -1,4 +1,7 @@
+import { MediaType } from './media-type.interface';
+
 export interface Movie {
+  media_type?: MediaType;
   poster_path?: string | null;
   adult?: boolean;
   overview?: string;

@@ -39,7 +39,7 @@ export class MainRowOneComponent implements OnInit {
 
   onSubmit() {
     if (this.authService.isLoggedIn()) {
-      this.router.navigate(['/movies']);
+      this.router.navigate(['/browse']);
     } else {
       this.router.navigate(['/register/step1']);
       this.authService.addUserInfo(this.form.value);

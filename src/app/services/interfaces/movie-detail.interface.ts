@@ -32,6 +32,7 @@ export interface MovieDetail {
   backdrop_path?: string | null;
   belongs_to_collection?: null | object;
   runtime?: number | null;
+  number_of_seasons?: number;
   tagline?: string | null;
 
   imdb_id?: string | null;

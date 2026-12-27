@@ -32,6 +32,17 @@
     }
   }
 
+  .media_type {
+    position: absolute;
+    top: 0.8rem;
+    left: 0.8rem;
+    padding: 3px 12px;
+    border-radius: 20px;
+    background-color: #8d143c;
+    color: white;
+    font-size: 0.85rem;
+  }
+
   .content {
     position: absolute;
     bottom: $reuse_100;
@@ -42,9 +53,10 @@
 
     .movie_poster {
       position: absolute;
-      top: -13.75rem;
-      height: 16em;
-      width: 12em;
+      // measured from the top of the title, so the poster never covers it
+      bottom: calc(100% - 14px);
+      height: 15em;
+      width: 11.25em;
       right: 20px;
       transition: 0.5s;
       img {
@@ -55,11 +67,17 @@
       }
     }
     h3 {
-      margin: 0 0 0.2em;
+      margin: 0 0 0.4em;
       padding: 0;
-      font-size: 1.4em;
+      font-size: 1.2em;
+      line-height: 1.25;
       font-weight: 500;
       color: rgb(255, 252, 238);
+      // a longer title would push the poster out of the card
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
     .simple_inof {
       margin: 0;
@@ -78,7 +96,8 @@
         span {
           background-color: #8d143c;
           line-height: 100%;
-          padding: 2px 30px;
+          padding: 2px 14px;
+          white-space: nowrap;
           border-radius: 20px;
           text-align: center;
         }
@@ -117,7 +136,7 @@
 .newbox:hover {
   .content {
     .movie_poster {
-      top: -15rem;
+      bottom: calc(100% + 6px);
       box-shadow: 0 0 10px #6c0d2d;
     }
     a {

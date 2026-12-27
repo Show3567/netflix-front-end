@@ -5,8 +5,11 @@ import { appConfig } from './app.config';
 const serverRoutes: ServerRoute[] = [
   // The session lives in localStorage, so pages behind a login can only be
   // rendered in the browser.
+  { path: 'browse', renderMode: RenderMode.Client },
   { path: 'movies', renderMode: RenderMode.Client },
   { path: 'movies/:id', renderMode: RenderMode.Client },
+  { path: 'tv', renderMode: RenderMode.Client },
+  { path: 'tv/:id', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Prerender },
 ];
 

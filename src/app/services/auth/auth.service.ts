@@ -116,6 +116,6 @@ export class AuthService {
 
   private enter(user: AppUserAuth) {
     this.userSignal.set(user);
-    this.router.navigate(['/movies']);
+    this.router.navigate(['/browse']);
   }
 }

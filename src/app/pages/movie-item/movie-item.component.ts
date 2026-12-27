@@ -38,6 +38,7 @@ export class MovieItemComponent implements OnInit {
   poster_img_high = '';
   backdrop_img_high = '';
   isMuted = false;
+  isTv = false;
   type!: string | undefined;
   date!: string | undefined;
 
@@ -56,7 +57,10 @@ export class MovieItemComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.titleService.setTitle(`${this.prodTitle}-MovieItem`);
+    this.isTv = this.activatedRoute.snapshot.data['mediaType'] === 'tv';
+    this.titleService.setTitle(
+      `${this.prodTitle}-${this.isTv ? 'TvItem' : 'MovieItem'}`,
+    );
 
     this.setSources();
     this.type = this.movie.genres?.map(({ name }) => name).join(',');

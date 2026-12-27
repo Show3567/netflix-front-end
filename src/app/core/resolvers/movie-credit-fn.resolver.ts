@@ -14,7 +14,7 @@ export const movieCreditFnResolver: ResolveFn<Observable<any>> = (
 ) => {
   const tmdbService = inject(TmdbService);
 
-  return tmdbService.getCredits(+route.params.id).pipe(
+  return tmdbService.getCredits(+route.params.id, route.data['mediaType']).pipe(
     map((credit) => {
       return credit.cast?.splice(0, 10);
     }),

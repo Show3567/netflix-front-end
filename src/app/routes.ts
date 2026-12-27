@@ -97,6 +97,14 @@ export const routes: Routes = [
     loadChildren: () => registerRoutes,
     data: { renderingMode: 'ssr' },
   },
+  // movies and TV shows together
+  {
+    path: 'browse',
+    loadComponent: () =>
+      import('./pages/movies/movies.component').then((c) => c.MoviesComponent),
+    loadChildren: () => moviesRoutes,
+    data: { listType: 'all' },
+  },
   {
     path: 'movies',
     loadComponent: () =>
@@ -104,7 +112,12 @@ export const routes: Routes = [
     loadChildren: () => moviesRoutes,
 
     /* we cannot use route guard and preloading in the same time! */
-    data: { preload: true, delay: 1000, renderingMode: 'ssr' },
+    data: {
+      preload: true,
+      delay: 1000,
+      renderingMode: 'ssr',
+      listType: 'movie',
+    },
   },
   {
     path: 'movies/:id',
@@ -119,7 +132,30 @@ export const routes: Routes = [
       credits: movieCreditFnResolver,
       posters: moviePosterFnResolver,
     },
-    data: { renderingMode: 'ssr' },
+    data: { renderingMode: 'ssr', mediaType: 'movie' },
+  },
+  // TV shows use the same pages and the same access rules as movies
+  {
+    path: 'tv',
+    loadComponent: () =>
+      import('./pages/movies/movies.component').then((c) => c.MoviesComponent),
+    loadChildren: () => moviesRoutes,
+    data: { listType: 'tv' },
+  },
+  {
+    path: 'tv/:id',
+    loadComponent: () =>
+      import('./pages/movie-item/movie-item.component').then(
+        (c) => c.MovieItemComponent,
+      ),
+    loadChildren: () => movieDetailsRoutes,
+    resolve: {
+      videos: movieItemVideosFnResolver,
+      movie: movieItemFnResolver,
+      credits: movieCreditFnResolver,
+      posters: moviePosterFnResolver,
+    },
+    data: { mediaType: 'tv' },
   },
 
   // {

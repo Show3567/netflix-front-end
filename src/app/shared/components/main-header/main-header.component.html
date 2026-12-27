@@ -6,19 +6,6 @@
       [routerLink]="['/home']"
     />
 
-    <!-- @if (showSearchForm()) {
-      <mat-form-field appearance="outline">
-        <mat-label>Search Movie</mat-label>
-        <input
-          matInput
-          placeholder=""
-          [(ngModel)]="searchKeyWord"
-          (keyup.enter)="searchMovieByKeyWord()"
-        />
-        <mat-icon matSuffix class="icon-display">search</mat-icon>
-      </mat-form-field>
-    } -->
-
     @defer {
       @if (isLogin()) {
         <div class="logout_container">

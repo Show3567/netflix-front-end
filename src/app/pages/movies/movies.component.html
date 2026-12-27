@@ -2,20 +2,32 @@
   <app-recommend
     [recommendImg]="showRecommendImg()"
     [recommend]="recommendSignal()"
-    [searchForm]="showSearchForm()"
-    (switchToMovie)="switchToMoiveList()"
+    [query]="query()"
+    (search)="updateQuery($event)"
+    [listType]="listType"
     (hoverRecommend)="handleHoverRecommend($event)"
   ></app-recommend>
+
+  @if (searchMessage(); as message) {
+    <p class="search_message" role="status">{{ message }}</p>
+  }
 
   <cdk-virtual-scroll-viewport
     [itemSize]="itemSizePx"
     (scrolledIndexChange)="onScroll()"
   >
-    <div *cdkVirtualFor="let movies of movieSignal()" class="movie_row">
+    <div
+      *cdkVirtualFor="let movies of movieSignal(); let first = first"
+      class="movie_row"
+      [class.first]="first"
+    >
       <div class="hr"></div>
       <div class="movie_row_container">
         @for (movie of movies; track $index) {
-          <app-item [movie]="movie"></app-item>
+          <app-item
+            [movie]="movie"
+            [showType]="listType === 'all'"
+          ></app-item>
         }
       </div>
     </div>
