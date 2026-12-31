@@ -9,7 +9,7 @@ import {
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { LoggerModule, NgxLoggerLevel } from 'ngx-logger';
 import { CoreModule } from './core/core.module';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
@@ -29,7 +29,11 @@ export const appConfig: ApplicationConfig = {
         wakeUpInterceptor, // last, so the others only see the final answer
       ]),
     ),
-    provideRouter(routes),
+    // for links to a part of a page, like /home#faq
+    provideRouter(
+      routes,
+      withInMemoryScrolling({ anchorScrolling: 'enabled' }),
+    ),
     provideAnimations(),
     provideClientHydration(withNoIncrementalHydration()),
 

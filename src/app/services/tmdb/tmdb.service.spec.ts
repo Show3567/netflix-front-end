@@ -81,6 +81,32 @@ describe('TmdbService', () => {
     expect(titles()).toEqual(['movie1', 'tv1']);
   });
 
+  it('keeps a separate list for each region', () => {
+    const discover = (country: string | null) =>
+      http.expectOne(
+        ({ url, params }) =>
+          url === '/api/discover/tv' &&
+          params.get('with_origin_country') === country,
+      );
+    service.loadList('tv', 'tw').subscribe();
+    const taiwan = discover('TW');
+    expect(taiwan.request.params.get('vote_count.gte')).toBe('10');
+    taiwan.flush({ results: [{ id: 1, name: 'A' }], total_pages: 2 });
+
+    service.loadList('tv').subscribe();
+    const everything = discover(null);
+    expect(everything.request.params.get('vote_count.gte')).toBe('50');
+    everything.flush({ results: [{ id: 2, name: 'B' }] });
+
+    service.loadMore('tv', 'tw').subscribe();
+    discover('TW').flush({ results: [{ id: 3, name: 'C' }], total_pages: 2 });
+
+    const ids = (region?: 'tw') =>
+      service.listItems('tv', region).map(({ id }) => id);
+    expect(ids('tw')).toEqual([1, 3]);
+    expect(ids()).toEqual([2]);
+  });
+
   it('asks for the same page again after a failure', () => {
     service.loadList('tv').subscribe({ error: () => {} });
     http

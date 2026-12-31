@@ -16,14 +16,23 @@
     .call_me {
       margin-bottom: 2.5rem;
     }
+    .credits {
+      width: 100%;
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: rgb(140, 140, 140);
+    }
     .link_list {
       flex-wrap: wrap;
       @include flex(flex-start);
       .link_item {
         width: 25%;
         margin-bottom: 1rem;
+        color: inherit;
+        text-decoration: none;
       }
-      .link_item:hover {
+      .link_item:hover,
+      .link_item:focus-visible {
         text-decoration: underline;
       }
     }

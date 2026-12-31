@@ -10,6 +10,8 @@ const serverRoutes: ServerRoute[] = [
   { path: 'movies/:id', renderMode: RenderMode.Client },
   { path: 'tv', renderMode: RenderMode.Client },
   { path: 'tv/:id', renderMode: RenderMode.Client },
+  { path: 'videos', renderMode: RenderMode.Client },
+  { path: 'info/:topic', renderMode: RenderMode.Client },
   { path: '**', renderMode: RenderMode.Prerender },
 ];
 

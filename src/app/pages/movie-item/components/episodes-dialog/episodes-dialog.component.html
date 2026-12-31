@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+<mat-dialog-content>
+  <mat-accordion>
+    @for (season of data.seasons; track season.season) {
+      <mat-expansion-panel>
+        <mat-expansion-panel-header>
+          <mat-panel-title>Season {{ season.season }}</mat-panel-title>
+          <mat-panel-description>
+            {{ season.episodes.length }}
+            {{ season.episodes.length === 1 ? "episode" : "episodes" }}
+          </mat-panel-description>
+        </mat-expansion-panel-header>
+
+        <!-- only build the episodes of a season once it is opened -->
+        <ng-template matExpansionPanelContent>
+          @for (episode of season.episodes; track $index) {
+            <article class="episode">
+              <h3>
+                {{ episode.number ? episode.number + "." : "Special:" }}
+                {{ episode.name }}
+              </h3>
+              <p class="facts">
+                {{ episode.airdate ? (episode.airdate | date) : "No date yet" }}
+                @if (episode.runtime) {
+                  · {{ episode.runtime }} min
+                }
+              </p>
+              @if (episode.summary) {
+                <p>{{ episode.summary }}</p>
+              }
+            </article>
+          }
+        </ng-template>
+      </mat-expansion-panel>
+    }
+  </mat-accordion>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <a class="credit" [href]="data.url" target="_blank" rel="noopener">
+    Episode data from TVmaze (CC BY-SA)
+  </a>
+  <span class="takeplace"></span>
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

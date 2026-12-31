@@ -1,7 +1,6 @@
 import {
   Component,
-  Input,
-  OnInit,
+  computed,
   input,
   ChangeDetectionStrategy,
 } from '@angular/core';
@@ -13,13 +12,21 @@ import {
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false,
 })
-export class MainFooterComponent implements OnInit {
+export class MainFooterComponent {
   phoneNumber = '+86 185-1841-8130';
 
   linkList = input<string[]>([]);
   backgroundColor = input<string>('black');
 
-  constructor() {}
-
-  ngOnInit(): void {}
+  readonly links = computed(() =>
+    this.linkList().map((label) =>
+      label === 'FAQ'
+        ? { label, path: '/home', fragment: 'faq' }
+        : {
+            label,
+            path: `/info/${label.toLowerCase().replace(/ /g, '-')}`,
+            fragment: undefined,
+          },
+    ),
+  );
 }

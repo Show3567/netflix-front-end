@@ -69,6 +69,32 @@
           cursor: pointer;
         }
       }
+      .regions {
+        flex-basis: 100%; // a row of its own
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        button {
+          height: 32px;
+          padding: 0 14px;
+          border: 1px solid rgb(140, 140, 140);
+          border-radius: 16px;
+          background-color: rgba(0, 0, 0, 0.6);
+          color: white;
+          font-size: 0.875rem;
+          cursor: pointer;
+
+          &:hover {
+            border-color: white;
+          }
+          &.selected {
+            border-color: white;
+            background-color: white;
+            color: black;
+          }
+        }
+      }
       button.active {
         background-color: #8d143c;
         color: white;

@@ -7,7 +7,7 @@
 >
   <app-main-header></app-main-header>
   <div class="container">
-    <article class="movie_info">
+    <article class="movie_info details">
       <section class="movie_name">
         {{ movie.title | overviewControl: 20 }}
       </section>
@@ -27,6 +27,18 @@
           · {{ type }} · {{ date }}
         </span>
       </section>
+      @if (ratings$ | async; as found) {
+        @if (found.ratings.length) {
+          <section class="ratings" aria-label="Ratings">
+            @for (rating of found.ratings; track rating.source) {
+              <span class="rating">
+                <span class="fc">{{ rating.source }}</span>
+                <strong>{{ rating.value }}</strong>
+              </span>
+            }
+          </section>
+        }
+      }
       <section class="description fc">
         {{ movie.overview }}
       </section>
@@ -45,6 +57,38 @@
           </p>
         }
       </section>
+      @if (providers$ | async; as watch) {
+        @if (watch.stream.length || watch.rent.length || watch.buy.length) {
+          <section class="providers fc">
+            @for (
+              group of [
+                { label: 'Stream', list: watch.stream },
+                { label: 'Rent', list: watch.rent },
+                { label: 'Buy', list: watch.buy },
+              ];
+              track group.label
+            ) {
+              @if (group.list.length) {
+                <div class="provider_group">
+                  <span>{{ group.label }}</span>
+                  @for (provider of group.list.slice(0, 5); track provider.name) {
+                    <img
+                      [src]="getLogo(provider.logo_path)"
+                      [alt]="provider.name"
+                      [title]="provider.name"
+                    />
+                  }
+                </div>
+              }
+            }
+            <small>
+              <a class="fc" [href]="watch.link" target="_blank" rel="noopener">
+                All options in {{ watch.country }}</a
+              >, data from JustWatch
+            </small>
+          </section>
+        }
+      }
       <div class="takeplace"></div>
 
       <section class="btn_list">
@@ -54,6 +98,13 @@
         <button class="btn" (click)="openDialog()">
           <strong>TRAILER</strong>
         </button>
+        @if (episodes$ | async; as episodes) {
+          @if (episodes.seasons.length) {
+            <button class="btn" (click)="openEpisodes(episodes)">
+              <strong>EPISODES</strong>
+            </button>
+          }
+        }
       </section>
     </article>
 

@@ -36,7 +36,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     'Investor Relations',
     'Jobs',
     'Redeem Gift Cards',
-    'By Gift Cards',
+    'Buy Gift Cards',
     'Ways to Watch',
     'Terms of Use',
     'Privacy',

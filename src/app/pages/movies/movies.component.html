@@ -5,6 +5,8 @@
     [query]="query()"
     (search)="updateQuery($event)"
     [listType]="listType"
+    [region]="region()"
+    (regionChange)="updateRegion($event)"
     (hoverRecommend)="handleHoverRecommend($event)"
   ></app-recommend>
 

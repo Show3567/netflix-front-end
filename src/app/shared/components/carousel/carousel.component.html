@@ -1,0 +1,27 @@
+<div class="carousel" role="group" [attr.aria-label]="label()">
+  <button
+    mat-mini-fab
+    type="button"
+    class="arrow previous"
+    [disabled]="atStart()"
+    [attr.aria-label]="'Previous: ' + label()"
+    (click)="move(-1)"
+  >
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+
+  <div #track class="track" (scroll)="update()">
+    <ng-content></ng-content>
+  </div>
+
+  <button
+    mat-mini-fab
+    type="button"
+    class="arrow next"
+    [disabled]="atEnd()"
+    [attr.aria-label]="'Next: ' + label()"
+    (click)="move(1)"
+  >
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>

@@ -8,7 +8,13 @@
     <form class="register_form" [formGroup]="form" (ngSubmit)="onSubmit()">
       <mat-form-field appearance="fill">
         <mat-label>Enter your email</mat-label>
-        <input matInput formControlName="email" required />
+        <input
+          matInput
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+          required
+        />
         @if (isLoading) {
           <mat-spinner matSuffix [diameter]="25"></mat-spinner>
         }

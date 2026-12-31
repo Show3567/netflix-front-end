@@ -1,20 +1,16 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
-import {
-  UntypedFormBuilder,
-  UntypedFormGroup,
-  Validators,
-} from '@angular/forms';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { StartFormComponent } from '../start-form/start-form.component';
 
 @Component({
   standalone: true,
-  imports: [SharedModule],
+  imports: [SharedModule, StartFormComponent],
   selector: 'app-main-questions',
   templateUrl: './main-questions.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./main-questions.component.scss'],
 })
-export class MainQuestionsComponent implements OnInit {
+export class MainQuestionsComponent {
   panelOpenState = false;
   questionList: { title: string; description: string }[] = [
     {
@@ -67,25 +63,4 @@ export class MainQuestionsComponent implements OnInit {
         'the maturity rating of content kids can watch and block specific titles you don’t want kids to see.',
     },
   ];
-  form!: UntypedFormGroup;
-  get email() {
-    return this.form.get('email');
-  }
-
-  constructor(private fb: UntypedFormBuilder) {}
-
-  ngOnInit(): void {
-    this.form = this.fb.group({
-      email: [
-        '',
-        [Validators.required, Validators.maxLength(45), Validators.email],
-      ],
-    });
-  }
-
-  ngOnDestroy(): void {}
-
-  onSubmit() {
-    // console.log(this.form.value);
-  }
 }

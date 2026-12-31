@@ -1,0 +1,35 @@
+@if (isLoggedIn()) {
+  <div class="prompt">Welcome back! Ready to watch?</div>
+  <a mat-fab extended class="browse_btn" routerLink="/browse">
+    Continue browsing
+  </a>
+} @else {
+  <div class="prompt">
+    Ready to watch? Enter your email to create or restart your membership.
+  </div>
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="start_form">
+    <input
+      class="start_input"
+      type="email"
+      autocomplete="email"
+      formControlName="email"
+      placeholder="Email Address"
+      aria-label="Email address"
+      [attr.aria-invalid]="email.touched && email.invalid"
+    />
+    <button mat-fab extended class="start_btn" type="submit">
+      Get Started >
+    </button>
+    @if (email.invalid && (email.dirty || email.touched)) {
+      <div class="form_validate_msg" role="alert">
+        @if (email.hasError("required")) {
+          Email is required!
+        } @else if (email.hasError("email")) {
+          Please enter a valid email address!
+        } @else {
+          Please use at most 45 characters!
+        }
+      </div>
+    }
+  </form>
+}
