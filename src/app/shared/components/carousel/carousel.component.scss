@@ -1,0 +1,42 @@
+.carousel {
+  position: relative;
+}
+
+.track {
+  display: flex;
+  gap: 1rem;
+  padding: 0.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0.25rem;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.arrow {
+  position: absolute;
+  z-index: 1;
+  top: var(--carousel-arrow-top, 50%);
+  transform: translateY(-50%);
+  background-color: #8d143c;
+  color: white;
+  transition: opacity 0.2s;
+
+  &:hover {
+    background-color: #bc0643;
+  }
+  // nothing more on this side
+  &:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+.previous {
+  left: -1.25rem;
+}
+.next {
+  right: -1.25rem;
+}

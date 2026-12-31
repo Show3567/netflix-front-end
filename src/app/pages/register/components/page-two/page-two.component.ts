@@ -5,7 +5,6 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import {
-  AbstractControl,
   AsyncValidatorFn,
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -14,8 +13,8 @@ import {
 } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { debounceTime, map, switchMap, tap, take } from 'rxjs/operators';
+import { Observable, of, timer } from 'rxjs';
+import { catchError, finalize, map, switchMap } from 'rxjs/operators';
 
 import { AuthService } from 'src/app/services/auth/auth.service';
 import { AUTHSERVER } from 'src/app/core/core.module';
@@ -71,26 +70,22 @@ export class PageTwoComponent implements OnInit {
     this.router.navigate(['/register/step2ii']);
   }
 
-  /* customValidator */
+  /* Is this email already in use? Angular runs this for the email that came
+     along from the home page too, and stops it when the text changes. */
   hasEmail(): AsyncValidatorFn {
-    return (control: AbstractControl): Observable<ValidationErrors | null> => {
-      const email = control.value;
-      return control.valueChanges.pipe(
-        tap((_) => {
-          this.isLoading = true;
-        }),
-        debounceTime(500),
-        switchMap((_) => {
-          return this.http.post(
-            [this.authServerPath, 'auth', 'check-email'].join('/'),
-            { email },
-          );
-        }),
-        map((result: any) => {
-          this.isLoading = false;
-          return result ? { hasemail: true } : null;
-        }),
-        take(1),
+    return ({ value: email }): Observable<ValidationErrors | null> => {
+      if (!email) return of(null);
+      this.isLoading = true;
+      return timer(500).pipe(
+        switchMap(() =>
+          this.http.post([this.authServerPath, 'auth', 'check-email'].join('/'), {
+            email,
+          }),
+        ),
+        map((result) => (result ? { hasemail: true } : null)),
+        // the backend checks again when signing up
+        catchError(() => of(null)),
+        finalize(() => (this.isLoading = false)),
       );
     };
   }

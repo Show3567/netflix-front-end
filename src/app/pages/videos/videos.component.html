@@ -1,0 +1,113 @@
+<div class="videos_page">
+  <app-main-header></app-main-header>
+  <main class="content">
+    <nav class="toolbar" aria-label="Lists">
+      <a mat-raised-button routerLink="/browse">All</a>
+      <a mat-raised-button routerLink="/movies">Movies</a>
+      <a mat-raised-button routerLink="/tv">Tv Show</a>
+      <a
+        mat-raised-button
+        routerLink="/videos"
+        class="active"
+        aria-current="page"
+      >
+        Videos
+      </a>
+
+      <form
+        class="search"
+        role="search"
+        (submit)="search(); $event.preventDefault()"
+      >
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          type="text"
+          autocomplete="off"
+          maxlength="100"
+          placeholder="Search YouTube, then Enter"
+          aria-label="Search YouTube"
+          [formControl]="searchText"
+        />
+        @if (query()) {
+          <button
+            type="button"
+            class="clear"
+            aria-label="Clear search"
+            (click)="clear()"
+          >
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </form>
+    </nav>
+
+    @if (state() === "loading") {
+      <mat-spinner class="spinner" aria-label="Loading videos"></mat-spinner>
+    }
+    @if (message(); as text) {
+      <p class="message" role="status">{{ text }}</p>
+    }
+
+    @for (row of rows(); track row.title) {
+      <section class="row">
+        <div class="row_title">
+          <h2>{{ row.title }}</h2>
+          @if (row.search) {
+            <a
+              routerLink="/videos"
+              [queryParams]="{ q: row.search }"
+              [attr.aria-label]="'More ' + row.title"
+              >More</a
+            >
+          }
+        </div>
+
+        <ng-template #items>
+          @for (video of visible(row); track video.key) {
+            <button
+              type="button"
+              class="video"
+              (click)="play(row.videos, $index)"
+            >
+              <img [src]="video.thumbnail" alt="" loading="lazy" />
+              <span class="name">{{ video.name }}</span>
+              <span class="channel">{{ video.channel }}</span>
+            </button>
+          }
+        </ng-template>
+        @if (query()) {
+          <div class="results">
+            <ng-container [ngTemplateOutlet]="items"></ng-container>
+          </div>
+        } @else {
+          <app-carousel [label]="row.title" (nearEnd)="showMore(row)"
+            ><ng-container [ngTemplateOutlet]="items"></ng-container
+          ></app-carousel>
+        }
+      </section>
+    }
+
+    @if (hasMore()) {
+      <div class="more">
+        <button
+          mat-raised-button
+          type="button"
+          [disabled]="moreState() === 'loading'"
+          (click)="loadMore()"
+        >
+          {{ moreState() === "loading" ? "Loading..." : "Show more" }}
+        </button>
+        @if (moreState() === "failed") {
+          <p role="alert">That did not work. Please try again later.</p>
+        }
+      </div>
+    }
+
+    <p class="credit">
+      Videos from
+      <a href="https://www.youtube.com" target="_blank" rel="noopener"
+        >YouTube</a
+      >
+    </p>
+  </main>
+</div>

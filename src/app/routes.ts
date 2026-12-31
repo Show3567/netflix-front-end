@@ -158,6 +158,20 @@ export const routes: Routes = [
     data: { mediaType: 'tv' },
   },
 
+  // footer links without a page of their own yet
+  {
+    path: 'info/:topic',
+    loadComponent: () =>
+      import('./pages/info/info.component').then((c) => c.InfoComponent),
+  },
+  // YouTube videos
+  {
+    path: 'videos',
+    loadComponent: () =>
+      import('./pages/videos/videos.component').then((c) => c.VideosComponent),
+    canActivate: [moviesFnGuard],
+  },
+
   // {
   //   path: 'my-player',
   //   component: MyPlayerComponent,

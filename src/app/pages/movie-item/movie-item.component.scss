@@ -99,6 +99,60 @@
           @include flex();
         }
       }
+      // Has more to show than the other side: grows upwards, and the
+      // description scrolls when there is still not enough room.
+      &.details {
+        height: auto;
+        min-height: 60%;
+        max-height: calc(100% - #{$header_height} - 2rem);
+        margin: 0 0 2rem 3%;
+        padding: 0 0 0 3%;
+
+        section {
+          flex-shrink: 0;
+          margin-bottom: 1.25rem;
+        }
+        .description {
+          flex-shrink: 1;
+          min-height: 3.6rem;
+        }
+        .btn_list {
+          margin-bottom: 0;
+        }
+      }
+      .ratings {
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        @include flex(flex-start);
+
+        .rating {
+          padding: 0.4rem 0.8rem;
+          border-radius: 10px;
+          background-color: rgba(55, 62, 73, 0.5);
+        }
+        strong {
+          margin-left: 0.4rem;
+        }
+      }
+      .providers {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.5rem;
+
+        .provider_group {
+          gap: 0.4rem;
+          @include flex(flex-start);
+        }
+        img {
+          height: 2rem;
+          width: 2rem;
+          border-radius: 6px;
+        }
+        small {
+          width: 100%;
+        }
+      }
       .btn_list {
         @include flex(flex-start);
 
@@ -116,7 +170,7 @@
           padding-right: 0.5rem;
           background-color: rgba(55, 62, 73, 0.5);
         }
-        .btn:nth-child(2) {
+        .btn:nth-child(n + 2) {
           color: white;
         }
       }

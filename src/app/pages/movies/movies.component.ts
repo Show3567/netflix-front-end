@@ -30,6 +30,7 @@ import {
 } from 'rxjs/operators';
 
 import { ListType } from 'src/app/services/interfaces/media-type.interface';
+import { Region, toRegion } from 'src/app/services/interfaces/region.interface';
 import { TmdbService } from 'src/app/services/tmdb/tmdb.service';
 import { Movie } from 'src/app/services/interfaces/movie.interface';
 
@@ -52,7 +53,7 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   movieSignal: Signal<Movie[][]> = computed(() => {
     const movies = this.query()
       ? this.tmdbService.searchSignal()
-      : this.tmdbService.listItems(this.listType);
+      : this.tmdbService.listItems(this.listType, this.region());
 
     const list: Movie[][] = [];
     const movieList = [...movies];
@@ -76,13 +77,20 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   recommendSignal = computed(() =>
-    this.tmdbService.listItems(this.listType).slice(0, 7),
+    this.tmdbService.listItems(this.listType, this.region()).slice(0, 7),
   );
   /* the search text, taken from the url: /movies?q=... */
   query = signal('');
+  /* the category, also from the url: /movies?region=tw */
+  region = signal<Region | undefined>(undefined);
+  listFailed = signal(false);
   searchState = signal<'loading' | 'done' | 'failed'>('done');
   searchMessage = computed(() => {
-    if (!this.query()) return '';
+    if (!this.query()) {
+      return this.listFailed()
+        ? 'The list could not be loaded. Please try again.'
+        : '';
+    }
     if (this.searchState() === 'loading') return 'Searching...';
     if (this.searchState() === 'failed') {
       return 'The search did not work. Please try again.';
@@ -111,7 +119,7 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.route.snapshot.data['listType'];
   }
   private get scrollPositionKey(): string {
-    const list = `${this.listType}list`;
+    const list = `${this.listType}list${this.region() ?? ''}`;
     return this.query() ? `${list}?${this.query()}` : list;
   }
 
@@ -137,10 +145,7 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.runSearches();
 
-    this.tmdbService
-      .loadList(this.listType)
-      .pipe(takeUntil(this.notifier))
-      .subscribe(() => this.handleHoverRecommend(this.recommendSignal()[0]));
+    this.loadRegions();
   }
   ngAfterViewInit(): void {
     const [saved] = this.routerScroll.positions[this.scrollPositionKey] ?? [0];
@@ -174,9 +179,40 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
   updateQuery(query: string) {
     this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { q: query || null },
+      // a search looks through all regions
+      queryParams: query ? { q: query } : { region: this.region() },
       replaceUrl: true,
     });
+  }
+  updateRegion(region: Region | undefined) {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { region },
+    });
+  }
+  private loadRegions() {
+    this.route.queryParamMap
+      .pipe(
+        // the page that mixes movies and TV shows has no categories
+        map((params) =>
+          this.listType === 'all' ? undefined : toRegion(params.get('region')),
+        ),
+        distinctUntilChanged(),
+        tap((region) => {
+          this.region.set(region);
+          this.listFailed.set(false);
+        }),
+        switchMap((region) =>
+          this.tmdbService.loadList(this.listType, region).pipe(
+            catchError(() => {
+              this.listFailed.set(true);
+              return EMPTY;
+            }),
+          ),
+        ),
+        takeUntil(this.notifier),
+      )
+      .subscribe(() => this.handleHoverRecommend(this.recommendSignal()[0]));
   }
   private runSearches() {
     this.route.queryParamMap
@@ -209,7 +245,7 @@ export class MoviesComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isloading.set(true);
       const nextPage$: Observable<unknown> = this.query()
         ? this.tmdbService.handleSearchScroll()
-        : this.tmdbService.loadMore(this.listType);
+        : this.tmdbService.loadMore(this.listType, this.region());
       nextPage$
         .pipe(
           takeUntil(this.notifier),

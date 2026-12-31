@@ -1,9 +1,16 @@
 import { HttpClient } from '@angular/common/http';
-import { Inject, Injectable, computed, signal } from '@angular/core';
+import {
+  Inject,
+  Injectable,
+  WritableSignal,
+  computed,
+  signal,
+} from '@angular/core';
 import { EMPTY, Observable, forkJoin, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import { ListType, MediaType } from '../interfaces/media-type.interface';
+import { REGIONS, Region } from '../interfaces/region.interface';
 import { Movie } from '../interfaces/movie.interface';
 import { MovieDetail } from '../interfaces/movie-detail.interface';
 import { DiscoverTvReturn, TV, TvDetail } from '../interfaces/tv.interface';
@@ -51,11 +58,8 @@ export class TmdbService {
      without any picture */
   private readonly minVotes = 50;
 
-  private readonly lists = {
-    all: signal(newList('movie', 'tv')),
-    movie: signal(newList('movie')),
-    tv: signal(newList('tv')),
-  };
+  /* one list for each page and region, made when it is first needed */
+  private readonly lists = new Map<string, WritableSignal<DateList>>();
 
   /* the last search, kept so it is still there when coming back to the list */
   private readonly lastSearch = signal<Search | null>(null);
@@ -68,19 +72,30 @@ export class TmdbService {
   ) {}
 
   // ~~~~~~~ methods ~~~~~~~
+  private listOf(type: ListType, region?: Region): WritableSignal<DateList> {
+    const key = `${type}/${region ?? ''}`;
+    let list = this.lists.get(key);
+    if (!list) {
+      const types: MediaType[] = type === 'all' ? ['movie', 'tv'] : [type];
+      list = signal(newList(...types));
+      this.lists.set(key, list);
+    }
+    return list;
+  }
+
   /* the titles of a list page, newest first */
-  listItems(type: ListType): Movie[] {
-    return this.lists[type]().items;
+  listItems(type: ListType, region?: Region): Movie[] {
+    return this.listOf(type, region)().items;
   }
 
   /* first page of a list; keeps the list when it is already loaded */
-  loadList(type: ListType): Observable<Movie[]> {
-    const { items } = this.lists[type]();
-    return items.length ? of(items) : this.loadMore(type);
+  loadList(type: ListType, region?: Region): Observable<Movie[]> {
+    const { items } = this.listOf(type, region)();
+    return items.length ? of(items) : this.loadMore(type, region);
   }
 
-  loadMore(type: ListType): Observable<Movie[]> {
-    const list = this.lists[type];
+  loadMore(type: ListType, region?: Region): Observable<Movie[]> {
+    const list = this.listOf(type, region);
     const open = list().sources.filter(({ done }) => !done);
     if (!open.length) return EMPTY;
 
@@ -89,7 +104,7 @@ export class TmdbService {
     const newest = this.newestOf(open);
     const next = open.filter(({ page, oldest }) => !page || oldest === newest);
 
-    return forkJoin(next.map((source) => this.loadSource(source))).pipe(
+    return forkJoin(next.map((source) => this.loadSource(source, region))).pipe(
       map((loaded) => {
         const { items, waiting, sources } = list();
         const updated = sources.map(
@@ -127,8 +142,11 @@ export class TmdbService {
     );
   }
 
-  private loadSource(source: Source) {
+  private loadSource(source: Source, region?: Region) {
     const { type } = source;
+    const { countries, minVotes } = region
+      ? REGIONS[region]
+      : { countries: '', minVotes: this.minVotes };
     const page = source.page + 1;
     const dateField = type === 'tv' ? 'first_air_date' : 'primary_release_date';
 
@@ -141,7 +159,8 @@ export class TmdbService {
             language: 'en-US',
             sort_by: `${dateField}.desc`,
             [`${dateField}.lte`]: this.today(),
-            'vote_count.gte': this.minVotes,
+            'vote_count.gte': minVotes,
+            ...(countries && { with_origin_country: countries }),
             ...(type === 'tv'
               ? { without_genres: '10763,10767' } // News, Talk
               : { include_adult: false }),
@@ -265,8 +284,9 @@ export class TmdbService {
     return this.http.get<MovieImage>(this.detailUrl(type, id, 'images'));
   }
 
+  /* the best trailer first; from YouTube when TMDB has none */
   getVideo(id: number, type: MediaType = 'movie') {
-    return this.http.get(this.detailUrl(type, id, 'videos'));
+    return this.http.get(this.detailUrl(type, id, 'trailers'));
   }
 
   private detailUrl(type: MediaType, id: number, ...path: string[]): string {

@@ -1,0 +1,33 @@
+# Netlify serves the static build and forwards /api to the backend on Render.
+# The browser only ever sees one site, so the SameSite login cookies work.
+
+[build]
+  command = "npm run build:static"
+  publish = "dist/netflix-front-end/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Must match the URL that Render shows for the backend service.
+[[redirects]]
+  from = "/api/*"
+  to = "https://notflix-api-show3567.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# Pages without a prerendered file (/browse, /movies/123, ...) are rendered in
+# the browser.
+[[redirects]]
+  from = "/*"
+  to = "/index.csr.html"
+  status = 200
+
+# Same headers as src/server.ts, which does not run on Netlify. Keep in sync.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' https://www.youtube.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://image.tmdb.org https://i.ytimg.com; connect-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

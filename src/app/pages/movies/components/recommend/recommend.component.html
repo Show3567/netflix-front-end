@@ -33,6 +33,7 @@
           {{ tab.label }}
         </button>
       }
+      <a mat-raised-button routerLink="/videos">Videos</a>
       <div class="search">
         <mat-icon aria-hidden="true">search</mat-icon>
         <input
@@ -54,6 +55,20 @@
           </button>
         }
       </div>
+      @if (listType() !== 'all') {
+        <div class="regions" role="group" aria-label="Region">
+          @for (item of regions; track item.label) {
+            <button
+              type="button"
+              [class.selected]="region() === item.id"
+              [attr.aria-pressed]="region() === item.id"
+              (click)="selectRegion(item.id)"
+            >
+              {{ item.label }}
+            </button>
+          }
+        </div>
+      }
     </div>
   </div>
   <div class="cover_img_left"></div>
